@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>懂 AI 的硬核策划，爱毛孩子的旅行魔法师</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FDFCF8',
+                        matcha: '#A8C5A8',
+                        'matcha-dark': '#8FB08F',
+                        custard: '#F3E5AB',
+                        'custard-dark': '#E8D89A',
+                        ink: '#3D3D3D',
+                        stone: '#7A7A7A',
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans SC', 'sans-serif'],
+                    },
+                    borderRadius: {
+                        '4xl': '28px',
+                        '5xl': '40px',
+                    },
+                    boxShadow: {
+                        'soft': '0 8px 32px rgba(168, 197, 168, 0.15)',
+                        'soft-lg': '0 12px 40px rgba(168, 197, 168, 0.2)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background-color: #FDFCF8;
+            color: #3D3D3D;
+            overflow-x: hidden;
+        }
+
+        /* Custom Cursor */
+        .custom-cursor {
+            position: fixed;
+            width: 32px;
+            height: 32px;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease;
+            mix-blend-mode: multiply;
+        }
+
+        .custom-cursor.clickable {
+            transform: scale(0.85) rotate(-15deg);
+        }
+
+        @media (pointer: coarse) {
+            .custom-cursor {
+                display: none !important;
+            }
+            body {
+                cursor: auto !important;
+            }
+            a, button, [role="button"] {
+                cursor: pointer !important;
+            }
+        }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        /* Paw Background */
+        .paw-bg {
+            position: fixed;
+            opacity: 0.06;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Peek Animation for Mascots */
+        .peek-container {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .peek-mascot {
+            position: absolute;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Dog peek from bottom */
+        .peek-dog {
+            bottom: -60px;
+            right: 20px;
+            transform: rotate(-5deg);
+        }
+
+        .glass-card:hover .peek-dog {
+            bottom: -10px;
+            transform: rotate(0deg);
+        }
+
+        /* Cat peek from top-right */
+        .peek-cat {
+            top: -50px;
+            right: 20px;
+            transform: rotate(8deg);
+        }
+
+        .glass-card:hover .peek-cat {
+            top: -5px;
+            transform: rotate(0deg);
+        }
+
+        /* Float Animation */
+        @keyframes gentle-float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .float {
+            animation: gentle-float 4s ease-in-out infinite;
+        }
+
+        .float-delay {
+            animation: gentle-float 4s ease-in-out infinite;
+            animation-delay: 2s;
+        }
+
+        /* Particle Animation */
+        @keyframes particle-rise {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-80px) scale(1.3) rotate(20deg);
+            }
+        }
+
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            animation: particle-rise 1s ease-out forwards;
+        }
+
+        /* Button press effect */
+        .btn-cute {
+            transition: all 0.2s ease;
+        }
+        .btn-cute:active {
+            transform: scale(0.96);
+        }
+
+        /* Skill tag bounce */
+        .skill-tag {
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .skill-tag:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(168, 197, 168, 0.25);
+        }
+
+        /* Smooth scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Hero mascots positioning */
+        .hero-mascot-dog {
+            animation: gentle-float 5s ease-in-out infinite;
+        }
+        .hero-mascot-cat {
+            animation: gentle-float 5s ease-in-out infinite;
+            animation-delay: 1s;
+        }
+
+        /* Expandable Project Content */
+        .expand-content {
+            display: grid;
+            grid-template-rows: 0fr;
+            opacity: 0;
+            transition: grid-template-rows 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+        }
+
+        .expand-content.expanded {
+            grid-template-rows: 1fr;
+            opacity: 1;
+        }
+
+        .expand-inner {
+            overflow: hidden;
+        }
+
+        /* ==================== Intro Section ==================== */
+        .intro-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .intro-avatar {
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .intro-avatar:hover {
+            transform: scale(1.08);
+        }
+        .intro-avatar:active {
+            transform: scale(0.95);
+        }
+
+        /* Face expression switching */
+        .face-default, .face-happy {
+            transition: opacity 0.3s ease;
+        }
+        .face-happy {
+            opacity: 0;
+        }
+        .intro-avatar.is-happy .face-default {
+            opacity: 0;
+        }
+        .intro-avatar.is-happy .face-happy {
+            opacity: 1;
+        }
+
+        .intro-bubble {
+            position: absolute;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 10;
+            transition: all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .intro-bubble.visible {
+            opacity: 1;
+        }
+
+        .bubble-tl { top: -10px; left: -100px; transform: scale(0); }
+        .bubble-tl.visible { transform: scale(1); }
+
+        .bubble-tc { top: -60px; left: 50%; transform: translateX(-50%) scale(0); }
+        .bubble-tc.visible { transform: translateX(-50%) scale(1); }
+
+        .bubble-tr { top: -10px; right: -100px; transform: scale(0); }
+        .bubble-tr.visible { transform: scale(1); }
+
+        .bubble-cl { top: 50%; left: -115px; transform: translateY(-50%) scale(0); }
+        .bubble-cl.visible { transform: translateY(-50%) scale(1); }
+
+        .bubble-cr { top: 50%; right: -115px; transform: translateY(-50%) scale(0); }
+        .bubble-cr.visible { transform: translateY(-50%) scale(1); }
+
+        .bubble-bc { bottom: -60px; left: 50%; transform: translateX(-50%) scale(0); }
+        .bubble-bc.visible { transform: translateX(-50%) scale(1); }
+
+        /* ==================== Skills Carousel ==================== */
+        .skills-carousel-wrapper {
+            position: relative;
+        }
+
+        .carousel-viewport {
+            overflow: hidden;
+            border-radius: 28px;
+            padding: 16px 4px;
+        }
+
+        .carousel-track {
+            display: flex;
+            gap: 24px;
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .skill-card {
+            flex-shrink: 0;
+            width: calc(50% - 12px);
+            cursor: default;
+            transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .skill-card.inactive {
+            opacity: 0.5;
+            transform: scale(0.95);
+            filter: blur(1px);
+        }
+
+        @media (max-width: 767px) {
+            .skill-card {
+                width: 85%;
+            }
+        }
+
+        .carousel-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(168,197,168,0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            color: #3D3D3D;
+            box-shadow: 0 4px 16px rgba(168,197,168,0.15);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .carousel-arrow:hover {
+            background: #A8C5A8;
+            color: white;
+            border-color: #A8C5A8;
+            transform: translateY(-50%) scale(1.12);
+            box-shadow: 0 8px 24px rgba(168,197,168,0.3);
+        }
+        .carousel-arrow:active {
+            transform: translateY(-50%) scale(0.95);
+        }
+        .carousel-arrow:disabled {
+            opacity: 0.25;
+            pointer-events: none;
+        }
+        .carousel-arrow.prev {
+            left: -16px;
+        }
+        .carousel-arrow.next {
+            right: -16px;
+        }
+        @media (min-width: 768px) {
+            .carousel-arrow.prev {
+                left: -24px;
+            }
+            .carousel-arrow.next {
+                right: -24px;
+            }
+        }
+
+        .carousel-dots {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .carousel-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #A8C5A8;
+            opacity: 0.3;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .carousel-dot:hover {
+            opacity: 0.6;
+            transform: scale(1.2);
+        }
+        .carousel-dot.active {
+            opacity: 1;
+            width: 28px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Custom Cursor -->
+    <div class="custom-cursor" id="cursor">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Paw pad -->
+            <ellipse cx="16" cy="20" rx="7" ry="6" fill="#A8C5A8" fill-opacity="0.9"/>
+            <!-- Toe beans -->
+            <ellipse cx="8" cy="12" rx="3" ry="3.5" fill="#A8C5A8" fill-opacity="0.85"/>
+            <ellipse cx="14" cy="8" rx="3" ry="3.5" fill="#A8C5A8" fill-opacity="0.85"/>
+            <ellipse cx="20" cy="8" rx="3" ry="3.5" fill="#A8C5A8" fill-opacity="0.85"/>
+            <ellipse cx="26" cy="12" rx="3" ry="3.5" fill="#A8C5A8" fill-opacity="0.85"/>
+        </svg>
+    </div>
+
+    <!-- Background Paw Prints -->
+    <svg class="paw-bg" style="top: 10%; left: 5%; width: 60px; transform: rotate(-20deg);" viewBox="0 0 32 32">
+        <ellipse cx="16" cy="20" rx="7" ry="6" fill="#A8C5A8"/>
+        <ellipse cx="8" cy="12" rx="3" ry="3.5" fill="#A8C5A8"/>
+        <ellipse cx="14" cy="8" rx="3" ry="3.5" fill="#A8C5A8"/>
+        <ellipse cx="20" cy="8" rx="3" ry="3.5" fill="#A8C5A8"/>
+        <ellipse cx="26" cy="12" rx="3" ry="3.5" fill="#A8C5A8"/>
+    </svg>
+    <svg class="paw-bg" style="top: 35%; right: 8%; width: 50px; transform: rotate(15deg);" viewBox="0 0 32 32">
+        <ellipse cx="16" cy="20" rx="7" ry="6" fill="#F3E5AB"/>
+        <ellipse cx="8" cy="12" rx="3" ry="3.5" fill="#F3E5AB"/>
+        <ellipse cx="14" cy="8" rx="3" ry="3.5" fill="#F3E5AB"/>
+        <ellipse cx="20" cy="8" rx="3" ry="3.5" fill="#F3E5AB"/>
+        <ellipse cx="26" cy="12" rx="3" ry="3.5" fill="#F3E5AB"/>
+    </svg>
+    <svg class="paw-bg" style="top: 65%; left: 3%; width: 45px; transform: rotate(30deg);" viewBox="0 0 32 32">
+        <ellipse cx="16" cy="20" rx="7" ry="6" fill="#A8C5A8"/>
+        <ellipse cx="8" cy="12" rx="3" ry="3.5" fill="#A8C5A8"/>
+        <ellipse cx="14" cy="8" rx="3" ry="3.5" fill="#A8C5A8"/>
+        <ellipse cx="20" cy="8" rx="3" ry="3.5" fill="#A8C5A8"/>
+        <ellipse cx="26" cy="12" rx="3" ry="3.5" fill="#A8C5A8"/>
+    </svg>
+    <svg class="paw-bg" style="bottom: 15%; right: 12%; width: 55px; transform: rotate(-10deg);" viewBox="0 0 32 32">
+        <ellipse cx="16" cy="20" rx="7" ry="6" fill="#F3E5AB"/>
+        <ellipse cx="8" cy="12" rx="3" ry="3.5" fill="#F3E5AB"/>
+        <ellipse cx="14" cy="8" rx="3" ry="3.5" fill="#F3E5AB"/>
+        <ellipse cx="20" cy="8" rx="3" ry="3.5" fill="#F3E5AB"/>
+        <ellipse cx="26" cy="12" rx="3" ry="3.5" fill="#F3E5AB"/>
+    </svg>
+    <svg class="paw-bg" style="top: 50%; right: 25%; width: 35px; transform: rotate(45deg);" viewBox="0 0 32 32">
+        <ellipse cx="16" cy="20" rx="7" ry="6" fill="#A8C5A8"/>
+        <ellipse cx="8" cy="12" rx="3" ry="3.5" fill="#A8C5A8"/>
+        <ellipse cx="14" cy="8" rx="3" ry="3.5" fill="#A8C5A8"/>
+        <ellipse cx="20" cy="8" rx="3" ry="3.5" fill="#A8C5A8"/>
+        <ellipse cx="26" cy="12" rx="3" ry="3.5" fill="#A8C5A8"/>
+    </svg>
+    <svg class="paw-bg" style="bottom: 40%; left: 15%; width: 40px; transform: rotate(-35deg);" viewBox="0 0 32 32">
+        <ellipse cx="16" cy="20" rx="7" ry="6" fill="#F3E5AB"/>
+        <ellipse cx="8" cy="12" rx="3" ry="3.5" fill="#F3E5AB"/>
+        <ellipse cx="14" cy="8" rx="3" ry="3.5" fill="#F3E5AB"/>
+        <ellipse cx="20" cy="8" rx="3" ry="3.5" fill="#F3E5AB"/>
+        <ellipse cx="26" cy="12" rx="3" ry="3.5" fill="#F3E5AB"/>
+    </svg>
+
+    <!-- Main Content -->
+    <main class="relative z-10">
+
+        <!-- Hero Section -->
+        <section class="min-h-screen flex items-center justify-center px-6 py-20 relative overflow-hidden">
+            <div class="max-w-5xl mx-auto w-full">
+                <div class="flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
+
+                    <!-- Text Content -->
+                    <div class="flex-1 text-center lg:text-left reveal">
+                        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-matcha/10 text-matcha-dark text-sm font-medium mb-6">
+                            <span class="w-2 h-2 rounded-full bg-matcha animate-pulse"></span>
+                            产品策划 · 交互设计 · AIGC 探索者
+                        </div>
+
+                        <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-ink leading-tight mb-6">
+                            懂 AI 的硬核策划，<br>
+                            <span class="text-matcha">爱毛孩子</span>的旅行魔法师
+                        </h1>
+
+                        <p class="text-lg text-stone leading-relaxed mb-8 max-w-xl mx-auto lg:mx-0">
+                            我专注于将 AIGC 技术与真实旅行场景深度融合，<br class="hidden md:block">
+                            为铲屎官和毛孩子创造温暖、便捷、难忘的人宠同行体验。
+                        </p>
+
+                        <a href="#projects" class="btn-cute inline-flex items-center gap-3 px-8 py-4 bg-matcha text-white rounded-5xl font-medium text-lg shadow-soft hover:shadow-soft-lg hover:bg-matcha-dark transition-all">
+                            看看我的作品
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 5v14M19 12l-7 7-7-7"/>
+                            </svg>
+                        </a>
+                    </div>
+
+                    <!-- Hero Mascots -->
+                    <div class="flex-1 relative h-80 w-full max-w-md reveal" style="transition-delay: 0.2s;">
+                        <!-- Tour Guide Dog -->
+                        <div class="hero-mascot-dog absolute left-0 bottom-0 w-48 h-48 md:w-56 md:h-56">
+                            <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Body -->
+                                <ellipse cx="100" cy="140" rx="55" ry="45" fill="#E8C89A"/>
+                                <!-- Head -->
+                                <circle cx="100" cy="85" r="50" fill="#F3D9A8"/>
+                                <!-- Ears -->
+                                <ellipse cx="55" cy="65" rx="18" ry="28" fill="#E8C89A" transform="rotate(-20 55 65)"/>
+                                <ellipse cx="145" cy="65" rx="18" ry="28" fill="#E8C89A" transform="rotate(20 145 65)"/>
+                                <!-- Eyes -->
+                                <circle cx="82" cy="78" r="6" fill="#3D3D3D"/>
+                                <circle cx="118" cy="78" r="6" fill="#3D3D3D"/>
+                                <circle cx="84" cy="76" r="2.5" fill="white"/>
+                                <circle cx="120" cy="76" r="2.5" fill="white"/>
+                                <!-- Nose -->
+                                <ellipse cx="100" cy="92" rx="7" ry="5" fill="#3D3D3D"/>
+                                <!-- Mouth -->
+                                <path d="M92 100 Q100 108 108 100" stroke="#3D3D3D" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                <!-- Blush -->
+                                <ellipse cx="68" cy="92" rx="8" ry="5" fill="#FFB6C1" fill-opacity="0.6"/>
+                                <ellipse cx="132" cy="92" rx="8" ry="5" fill="#FFB6C1" fill-opacity="0.6"/>
+                                <!-- Tour Guide Hat -->
+                                <ellipse cx="100" cy="38" rx="45" ry="12" fill="#A8C5A8"/>
+                                <path d="M70 38 Q70 10 100 10 Q130 10 130 38" fill="#A8C5A8"/>
+                                <rect x="65" y="33" width="70" height="8" rx="4" fill="#8FB08F"/>
+                                <!-- Flag -->
+                                <line x1="155" y1="85" x2="155" y2="35" stroke="#D4A574" stroke-width="4" stroke-linecap="round"/>
+                                <path d="M155 40 L185 52 L155 64 Z" fill="#F3E5AB"/>
+                                <!-- Paws -->
+                                <ellipse cx="75" cy="175" rx="12" ry="10" fill="#F3D9A8"/>
+                                <ellipse cx="125" cy="175" rx="12" ry="10" fill="#F3D9A8"/>
+                            </svg>
+                        </div>
+
+                        <!--傲娇 Cat -->
+                        <div class="hero-mascot-cat absolute right-0 top-0 w-40 h-40 md:w-48 md:h-48">
+                            <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Body (laying) -->
+                                <ellipse cx="100" cy="150" rx="60" ry="35" fill="#F5E6C8"/>
+                                <!-- Head -->
+                                <circle cx="100" cy="85" r="48" fill="#FAF0D7"/>
+                                <!-- Ears -->
+                                <path d="M58 55 L52 20 L85 45 Z" fill="#F5E6C8"/>
+                                <path d="M142 55 L148 20 L115 45 Z" fill="#F5E6C8"/>
+                                <!-- Inner ear -->
+                                <path d="M62 50 L58 28 L80 46 Z" fill="#FFE4E1"/>
+                                <path d="M138 50 L142 28 L120 46 Z" fill="#FFE4E1"/>
+                                <!-- Eyes (tsundere look) -->
+                                <path d="M72 78 Q80 72 88 78" stroke="#3D3D3D" stroke-width="3" fill="none" stroke-linecap="round"/>
+                                <path d="M112 78 Q120 72 128 78" stroke="#3D3D3D" stroke-width="3" fill="none" stroke-linecap="round"/>
+                                <!-- Nose -->
+                                <ellipse cx="100" cy="90" rx="5" ry="3.5" fill="#FFB6C1"/>
+                                <!-- Mouth (small pout) -->
+                                <path d="M95 98 Q100 96 105 98" stroke="#3D3D3D" stroke-width="2" fill="none" stroke-linecap="round"/>
+                                <!-- Whiskers -->
+                                <line x1="55" y1="88" x2="35" y2="84" stroke="#3D3D3D" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+                                <line x1="55" y1="95" x2="35" y2="98" stroke="#3D3D3D" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+                                <line x1="145" y1="88" x2="165" y2="84" stroke="#3D3D3D" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+                                <line x1="145" y1="95" x2="165" y2="98" stroke="#3D3D3D" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+                                <!-- Tail -->
+                                <path d="M150 150 Q180 140 175 110 Q170 90 185 85" stroke="#F5E6C8" stroke-width="18" fill="none" stroke-linecap="round"/>
+                                <!-- Paws hanging -->
+                                <ellipse cx="70" cy="178" rx="10" ry="8" fill="#FAF0D7"/>
+                                <ellipse cx="130" cy="178" rx="10" ry="8" fill="#FAF0D7"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Intro Section -->
+        <section class="py-16 px-6">
+            <div class="max-w-3xl mx-auto text-center reveal">
+                <h2 class="text-3xl md:text-4xl font-bold text-ink mb-4">嗨，是我 ~</h2>
+                <p class="text-stone mb-10">一个相信技术可以有温度、旅行可以有毛孩子的产品人</p>
+
+                <div class="intro-wrapper">
+                    <!-- Avatar -->
+                    <div class="intro-avatar w-32 h-32 md:w-40 md:h-40 mx-auto float relative z-10" id="introAvatar">
+                        <svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- 身体 -->
+                            <ellipse cx="80" cy="142" rx="38" ry="28" fill="#A8C5A8"/>
+                            <!-- 头 -->
+                            <circle cx="80" cy="78" r="48" fill="#F3D9A8"/>
+                            <!-- 耳朵 -->
+                            <circle cx="32" cy="72" r="11" fill="#F3D9A8"/>
+                            <circle cx="128" cy="72" r="11" fill="#F3D9A8"/>
+                            <!-- 帽子 -->
+                            <ellipse cx="80" cy="32" rx="52" ry="13" fill="#8FB08F"/>
+                            <path d="M42 32 Q42 2 80 2 Q118 2 118 32" fill="#8FB08F"/>
+                            <rect x="36" y="26" width="88" height="9" rx="4.5" fill="#A8C5A8"/>
+
+                            <!-- 眼睛 - 默认 -->
+                            <g class="face-default">
+                                <circle cx="64" cy="72" r="5.5" fill="#3D3D3D"/>
+                                <circle cx="96" cy="72" r="5.5" fill="#3D3D3D"/>
+                                <circle cx="65.5" cy="70" r="2" fill="white"/>
+                                <circle cx="97.5" cy="70" r="2" fill="white"/>
+                            </g>
+                            <!-- 眼睛 - 开心 -->
+                            <g class="face-happy">
+                                <path d="M58 74 Q64 66 70 74" stroke="#3D3D3D" stroke-width="3" fill="none" stroke-linecap="round"/>
+                                <path d="M90 74 Q96 66 102 74" stroke="#3D3D3D" stroke-width="3" fill="none" stroke-linecap="round"/>
+                            </g>
+
+                            <!-- 鼻子 -->
+                            <ellipse cx="80" cy="82" rx="4.5" ry="3.5" fill="#3D3D3D"/>
+
+                            <!-- 嘴巴 - 默认 -->
+                            <path class="face-default" d="M73 90 Q80 97 87 90" stroke="#3D3D3D" stroke-width="2" fill="none" stroke-linecap="round"/>
+                            <!-- 嘴巴 - 开心 -->
+                            <path class="face-happy" d="M70 88 Q80 102 90 88" stroke="#3D3D3D" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                            <ellipse class="face-happy" cx="80" cy="96" rx="3" ry="2" fill="#FFB6C1" opacity="0.4"/>
+
+                            <!-- 腮红 - 默认 -->
+                            <ellipse class="face-default" cx="50" cy="85" rx="9" ry="5.5" fill="#FFB6C1" fill-opacity="0.5"/>
+                            <ellipse class="face-default" cx="110" cy="85" rx="9" ry="5.5" fill="#FFB6C1" fill-opacity="0.5"/>
+                            <!-- 腮红 - 开心（更明显） -->
+                            <ellipse class="face-happy" cx="50" cy="85" rx="10" ry="6.5" fill="#FFB6C1" fill-opacity="0.7"/>
+                            <ellipse class="face-happy" cx="110" cy="85" rx="10" ry="6.5" fill="#FFB6C1" fill-opacity="0.7"/>
+
+                            <!-- 手 -->
+                            <ellipse cx="42" cy="130" rx="9" ry="11" fill="#F3D9A8"/>
+                            <ellipse cx="118" cy="130" rx="9" ry="11" fill="#F3D9A8"/>
+                        </svg>
+                    </div>
+
+                    <!-- Bubbles -->
+                    <div class="intro-bubble glass-card bg-matcha/10 text-matcha-dark border border-matcha/20 bubble-tl" data-bubble>懂 AI</div>
+                    <div class="intro-bubble glass-card bg-custard/40 text-ink border border-custard-dark/30 bubble-tc" data-bubble>铲屎官</div>
+                    <div class="intro-bubble glass-card bg-matcha/10 text-matcha-dark border border-matcha/20 bubble-tr" data-bubble>MBTI: ENFP</div>
+                    <div class="intro-bubble glass-card bg-custard/40 text-ink border border-custard-dark/30 bubble-cl" data-bubble>细节控</div>
+                    <div class="intro-bubble glass-card bg-matcha/10 text-matcha-dark border border-matcha/20 bubble-cr" data-bubble>AIGC 探索者</div>
+                    <div class="intro-bubble glass-card bg-custard/40 text-ink border border-custard-dark/30 bubble-bc" data-bubble>旅行魔法师</div>
+                </div>
+
+                <p class="text-stone/70 text-sm mt-8">点我一下，发现隐藏属性 👆</p>
+            </div>
+        </section>
+
+        <!-- Skills Section -->
+        <section class="py-20 px-6">
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center mb-14 reveal">
+                    <h2 class="text-3xl md:text-4xl font-bold text-ink mb-4">我的超能力</h2>
+                    <p class="text-stone">将创意转化为产品，用设计传递温度</p>
+                </div>
+
+                <div class="skills-carousel-wrapper reveal" style="transition-delay: 0.15s;">
+                    <!-- Left Arrow -->
+                    <button class="carousel-arrow prev" id="skillPrev" aria-label="上一页">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="15 18 9 12 15 6"/>
+                        </svg>
+                    </button>
+
+                    <div class="carousel-viewport">
+                        <div class="carousel-track" id="skillTrack">
+                            <!-- Skill Card 1 -->
+                            <div class="skill-card glass-card rounded-4xl p-6 md:p-8 shadow-soft border border-matcha/10" data-skill-card>
+                                <div class="w-12 h-12 rounded-2xl bg-matcha/15 flex items-center justify-center mb-5">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8FB08F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M10.5 6.5l3 3M3 21l6.5-6.5M19 3l-6.5 6.5M14 10l7-7M3 21l7-7"/>
+                                    </svg>
+                                </div>
+                                <h3 class="text-lg font-bold text-ink mb-2">AIGC 场景落地</h3>
+                                <p class="text-stone text-sm leading-relaxed">将前沿生成式 AI 技术落地到真实业务场景，打造创新用户体验与智能内容生产工作流。</p>
+                            </div>
+
+                            <!-- Skill Card 2 -->
+                            <div class="skill-card glass-card rounded-4xl p-6 md:p-8 shadow-soft border border-custard-dark/20" data-skill-card>
+                                <div class="w-12 h-12 rounded-2xl bg-custard/40 flex items-center justify-center mb-5">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C9A86C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                                    </svg>
+                                </div>
+                                <h3 class="text-lg font-bold text-ink mb-2">UI/UX 体验设计</h3>
+                                <p class="text-stone text-sm leading-relaxed">从用户研究到高保真原型，用细腻的交互与视觉语言传递产品的温度与品牌感知。</p>
+                            </div>
+
+                            <!-- Skill Card 3 -->
+                            <div class="skill-card glass-card rounded-4xl p-6 md:p-8 shadow-soft border border-matcha/10" data-skill-card>
+                                <div class="w-12 h-12 rounded-2xl bg-matcha/15 flex items-center justify-center mb-5">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8FB08F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <path d="M12 6v6l4 2"/>
+                                    </svg>
+                                </div>
+                                <h3 class="text-lg font-bold text-ink mb-2">商业模式创新</h3>
+                                <p class="text-stone text-sm leading-relaxed">洞察行业趋势与用户需求，设计可持续增长的产品商业闭环与生态合作策略。</p>
+                            </div>
+
+                            <!-- Skill Card 4 -->
+                            <div class="skill-card glass-card rounded-4xl p-6 md:p-8 shadow-soft border border-custard-dark/20" data-skill-card>
+                                <div class="w-12 h-12 rounded-2xl bg-custard/40 flex items-center justify-center mb-5">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C9A86C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                    </svg>
+                                </div>
+                                <h3 class="text-lg font-bold text-ink mb-2">萌宠痛点洞察</h3>
+                                <p class="text-stone text-sm leading-relaxed">以铲屎官视角深度理解人宠共生场景，将真实痛点转化为温暖可行的产品机会。</p>
+                            </div>
+
+                            <!-- Skill Card 5 -->
+                            <div class="skill-card glass-card rounded-4xl p-6 md:p-8 shadow-soft border border-matcha/10" data-skill-card>
+                                <div class="w-12 h-12 rounded-2xl bg-matcha/15 flex items-center justify-center mb-5">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8FB08F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                        <circle cx="9" cy="7" r="4"/>
+                                        <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                                    </svg>
+                                </div>
+                                <h3 class="text-lg font-bold text-ink mb-2">跨界资源整合</h3>
+                                <p class="text-stone text-sm leading-relaxed">联动技术、设计、运营与生态伙伴，推动复杂项目从 0 到 1 的高效落地与协同。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Arrow -->
+                    <button class="carousel-arrow next" id="skillNext" aria-label="下一页">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"/>
+                        </svg>
+                    </button>
+
+                    <!-- Dots -->
+                    <div class="carousel-dots" id="skillDots"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="projects" class="py-20 px-6">
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center mb-14 reveal">
+                    <h2 class="text-3xl md:text-4xl font-bold text-ink mb-4">精选作品</h2>
+                    <p class="text-stone">从产品构想到设计落地，每一个环节都倾注了对人宠共生未来的想象</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Project 1 -->
+                    <div class="project-card glass-card rounded-4xl p-6 md:p-8 shadow-soft hover:shadow-soft-lg transition-all duration-500 peek-container reveal">
+                        <!-- Peek Cat -->
+                        <div class="peek-mascot peek-cat w-20 h-20 md:w-24 md:h-24">
+                            <svg viewBox="0 0 100 100" fill="none">
+                                <circle cx="50" cy="55" r="35" fill="#FAF0D7"/>
+                                <path d="M20 30 L25 5 L45 25 Z" fill="#F5E6C8"/>
+                                <path d="M80 30 L75 5 L55 25 Z" fill="#F5E6C8"/>
+                                <path d="M30 48 Q38 42 46 48" stroke="#3D3D3D" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                <path d="M54 48 Q62 42 70 48" stroke="#3D3D3D" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                <ellipse cx="50" cy="58" rx="4" ry="3" fill="#FFB6C1"/>
+                                <path d="M46 64 Q50 62 54 64" stroke="#3D3D3D" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+
+                        <!-- Header Content -->
+                        <div class="card-header">
+                            <div class="w-full h-48 md:h-56 rounded-3xl bg-gradient-to-br from-matcha/20 to-custard/30 flex items-center justify-center mb-6 relative overflow-hidden">
+                                <div class="absolute inset-0 opacity-30">
+                                    <svg width="100%" height="100%" viewBox="0 0 400 300" preserveAspectRatio="none">
+                                        <circle cx="50" cy="50" r="80" fill="#A8C5A8" fill-opacity="0.3"/>
+                                        <circle cx="350" cy="250" r="100" fill="#F3E5AB" fill-opacity="0.3"/>
+                                        <circle cx="320" cy="80" r="60" fill="#A8C5A8" fill-opacity="0.2"/>
+                                    </svg>
+                                </div>
+                                <div class="relative z-10 text-center">
+                                    <div class="w-20 h-20 mx-auto mb-3 rounded-full bg-white/60 flex items-center justify-center">
+                                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#8FB08F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                                            <polyline points="9 22 9 12 15 12 15 22"/>
+                                        </svg>
+                                    </div>
+                                    <span class="text-matcha-dark font-medium">宠着家</span>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <span class="px-3 py-1 text-xs font-medium bg-matcha/10 text-matcha-dark rounded-full">AIGC</span>
+                                <span class="px-3 py-1 text-xs font-medium bg-custard/40 text-ink rounded-full">宠物</span>
+                                <span class="px-3 py-1 text-xs font-medium bg-matcha/10 text-matcha-dark rounded-full">旅行</span>
+                            </div>
+
+                            <h3 class="text-xl md:text-2xl font-bold text-ink mb-3">宠着家</h3>
+                            <p class="text-stone leading-relaxed mb-6">
+                                AIGC 赋能的携宠旅行神器！一键解决信息碎片化，为铲屎官和毛孩子量身定制专属的宠物友好游径。
+                            </p>
+
+                            <button class="btn-cute btn-expand inline-flex items-center gap-2 px-5 py-2.5 bg-ink text-white rounded-2xl text-sm font-medium hover:bg-ink/80 transition-all" onclick="toggleProject(this)">
+                                <span class="btn-text">查看详情</span>
+                                <svg class="chevron w-4 h-4 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M6 9l6 6 6-6"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- Expandable Detail -->
+                        <div class="expand-content">
+                            <div class="expand-inner">
+                                <div class="pt-6 mt-6 border-t border-matcha/10">
+                                    <div class="flex flex-col gap-5">
+                                        <img src="./pic/1.jpg" class="w-full h-48 md:h-64 object-cover rounded-3xl" alt="宠着家">
+                                        <div>
+                                            <h4 class="text-xl font-bold text-ink mb-4">🏕️ 宠着家：智能规划管家</h4>
+                                            <ul class="space-y-3 text-stone">
+                                                <li class="flex items-start gap-3">
+                                                    <span class="text-lg leading-none mt-0.5">🗺️</span>
+                                                    <span class="leading-relaxed"><strong class="text-ink">告别碎碎念：</strong>AIGC 一键搞定海量攻略，拯救选择困难症的铲屎官！</span>
+                                                </li>
+                                                <li class="flex items-start gap-3">
+                                                    <span class="text-lg leading-none mt-0.5">🎯</span>
+                                                    <span class="leading-relaxed"><strong class="text-ink">个性化定制：</strong>根据毛孩子的品种和傲娇小脾气，量身定制专属路线~</span>
+                                                </li>
+                                                <li class="flex items-start gap-3">
+                                                    <span class="text-lg leading-none mt-0.5">🦴</span>
+                                                    <span class="leading-relaxed"><strong class="text-ink">说走就走：</strong>宠物友好酒店、餐厅、营地精准匹配，即刻启程！</span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Project 2 -->
+                    <div class="project-card glass-card rounded-4xl p-6 md:p-8 shadow-soft hover:shadow-soft-lg transition-all duration-500 peek-container reveal" style="transition-delay: 0.1s;">
+                        <!-- Peek Dog -->
+                        <div class="peek-mascot peek-dog w-20 h-20 md:w-24 md:h-24">
+                            <svg viewBox="0 0 100 100" fill="none">
+                                <ellipse cx="50" cy="65" rx="32" ry="25" fill="#E8C89A"/>
+                                <circle cx="50" cy="35" r="28" fill="#F3D9A8"/>
+                                <ellipse cx="25" cy="25" rx="10" ry="16" fill="#E8C89A" transform="rotate(-20 25 25)"/>
+                                <ellipse cx="75" cy="25" rx="10" ry="16" fill="#E8C89A" transform="rotate(20 75 25)"/>
+                                <circle cx="40" cy="32" r="4" fill="#3D3D3D"/>
+                                <circle cx="60" cy="32" r="4" fill="#3D3D3D"/>
+                                <ellipse cx="50" cy="40" rx="4" ry="3" fill="#3D3D3D"/>
+                                <path d="M44 46 Q50 51 56 46" stroke="#3D3D3D" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                                <ellipse cx="28" cy="38" rx="5" ry="3" fill="#FFB6C1" fill-opacity="0.6"/>
+                                <ellipse cx="72" cy="38" rx="5" ry="3" fill="#FFB6C1" fill-opacity="0.6"/>
+                            </svg>
+                        </div>
+
+                        <!-- Header Content -->
+                        <div class="card-header">
+                            <div class="w-full h-48 md:h-56 rounded-3xl bg-gradient-to-br from-custard/30 to-matcha/20 flex items-center justify-center mb-6 relative overflow-hidden">
+                                <div class="absolute inset-0 opacity-30">
+                                    <svg width="100%" height="100%" viewBox="0 0 400 300" preserveAspectRatio="none">
+                                        <circle cx="80" cy="220" r="90" fill="#F3E5AB" fill-opacity="0.4"/>
+                                        <circle cx="300" cy="60" r="70" fill="#A8C5A8" fill-opacity="0.3"/>
+                                        <circle cx="380" cy="200" r="50" fill="#F3E5AB" fill-opacity="0.3"/>
+                                    </svg>
+                                </div>
+                                <div class="relative z-10 text-center">
+                                    <div class="w-20 h-20 mx-auto mb-3 rounded-full bg-white/60 flex items-center justify-center">
+                                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C9A86C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                            <circle cx="12" cy="7" r="4"/>
+                                        </svg>
+                                    </div>
+                                    <span class="text-ink font-medium">萌宠伴游</span>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <span class="px-3 py-1 text-xs font-medium bg-custard/40 text-ink rounded-full">数字 IP</span>
+                                <span class="px-3 py-1 text-xs font-medium bg-matcha/10 text-matcha-dark rounded-full">拟人设计</span>
+                            </div>
+
+                            <h3 class="text-xl md:text-2xl font-bold text-ink mb-3">萌宠伴游数字 IP 设计</h3>
+                            <p class="text-stone leading-relaxed mb-6">
+                                打造生动可爱的动物拟人数字人管家，让冰冷的系统变成贴心的旅伴。
+                            </p>
+
+                            <button class="btn-cute btn-expand inline-flex items-center gap-2 px-5 py-2.5 bg-ink text-white rounded-2xl text-sm font-medium hover:bg-ink/80 transition-all" onclick="toggleProject(this)">
+                                <span class="btn-text">查看详情</span>
+                                <svg class="chevron w-4 h-4 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M6 9l6 6 6-6"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- Expandable Detail -->
+                        <div class="expand-content">
+                            <div class="expand-inner">
+                                <div class="pt-6 mt-6 border-t border-matcha/10">
+                                    <div class="flex flex-col gap-5">
+                                        <img src="./pic/2.jpg" class="w-full h-48 md:h-64 object-cover rounded-3xl" alt="萌宠伴游">
+                                        <div>
+                                            <h4 class="text-xl font-bold text-ink mb-4">🎨 萌宠伴游：有温度的数字 IP</h4>
+                                            <ul class="space-y-3 text-stone">
+                                                <li class="flex items-start gap-3">
+                                                    <span class="text-lg leading-none mt-0.5">🐶🐱</span>
+                                                    <span class="leading-relaxed"><strong class="text-ink">专属小导游：</strong>活泼小狗与傲娇小猫化身数字管家，打破冰冷系统的距离感。</span>
+                                                </li>
+                                                <li class="flex items-start gap-3">
+                                                    <span class="text-lg leading-none mt-0.5">🎮</span>
+                                                    <span class="leading-relaxed"><strong class="text-ink">打卡赢奖励：</strong>旅行途中可以收集"小鱼干"和"小骨头"，趣味互动拉满！</span>
+                                                </li>
+                                                <li class="flex items-start gap-3">
+                                                    <span class="text-lg leading-none mt-0.5">✨</span>
+                                                    <span class="leading-relaxed"><strong class="text-ink">情绪价值拉满：</strong>每一次点击都有治愈反馈，做最有温度的旅伴。</span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Project 3 -->
+                    <div class="project-card glass-card rounded-4xl p-6 md:p-8 shadow-soft hover:shadow-soft-lg transition-all duration-500 peek-container reveal md:col-span-2" style="transition-delay: 0.2s;">
+                        <!-- Peek Cat -->
+                        <div class="peek-mascot peek-cat w-20 h-20 md:w-24 md:h-24">
+                            <svg viewBox="0 0 100 100" fill="none">
+                                <circle cx="50" cy="55" r="35" fill="#FAF0D7"/>
+                                <path d="M20 30 L25 5 L45 25 Z" fill="#F5E6C8"/>
+                                <path d="M80 30 L75 5 L55 25 Z" fill="#F5E6C8"/>
+                                <path d="M30 48 Q38 42 46 48" stroke="#3D3D3D" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                <path d="M54 48 Q62 42 70 48" stroke="#3D3D3D" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                <ellipse cx="50" cy="58" rx="4" ry="3" fill="#FFB6C1"/>
+                                <path d="M46 64 Q50 62 54 64" stroke="#3D3D3D" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+
+                        <!-- Header Content -->
+                        <div class="card-header">
+                            <div class="flex flex-col md:flex-row gap-8">
+                                <div class="w-full md:w-1/2 h-48 md:h-auto rounded-3xl bg-gradient-to-br from-matcha/20 via-custard/20 to-matcha/10 flex items-center justify-center relative overflow-hidden min-h-[200px]">
+                                    <div class="absolute inset-0 opacity-30">
+                                        <svg width="100%" height="100%" viewBox="0 0 400 300" preserveAspectRatio="none">
+                                            <circle cx="200" cy="150" r="120" fill="#A8C5A8" fill-opacity="0.2"/>
+                                            <circle cx="100" cy="80" r="60" fill="#F3E5AB" fill-opacity="0.3"/>
+                                            <circle cx="320" cy="220" r="70" fill="#A8C5A8" fill-opacity="0.2"/>
+                                        </svg>
+                                    </div>
+                                    <div class="relative z-10 text-center">
+                                        <div class="w-20 h-20 mx-auto mb-3 rounded-full bg-white/60 flex items-center justify-center">
+                                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#8FB08F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                                <circle cx="12" cy="12" r="10"/>
+                                                <path d="M2 12h20"/>
+                                                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                                            </svg>
+                                        </div>
+                                        <span class="text-matcha-dark font-medium">宠物文旅生态圈</span>
+                                    </div>
+                                </div>
+
+                                <div class="w-full md:w-1/2 flex flex-col justify-center">
+                                    <div class="flex flex-wrap gap-2 mb-4">
+                                        <span class="px-3 py-1 text-xs font-medium bg-matcha/10 text-matcha-dark rounded-full">商业生态</span>
+                                        <span class="px-3 py-1 text-xs font-medium bg-custard/40 text-ink rounded-full">OTA 联动</span>
+                                        <span class="px-3 py-1 text-xs font-medium bg-matcha/10 text-matcha-dark rounded-full">B2B2C</span>
+                                    </div>
+
+                                    <h3 class="text-xl md:text-2xl font-bold text-ink mb-3">宠物文旅商业生态圈</h3>
+                                    <p class="text-stone leading-relaxed mb-6">
+                                        联动 OTA 平台与线下商家，构建人宠和谐新旅程。从住宿、餐饮到交通，打造完整的宠物友好服务闭环。
+                                    </p>
+
+                                    <button class="btn-cute btn-expand inline-flex items-center gap-2 px-5 py-2.5 bg-ink text-white rounded-2xl text-sm font-medium hover:bg-ink/80 transition-all w-fit" onclick="toggleProject(this)">
+                                        <span class="btn-text">查看详情</span>
+                                        <svg class="chevron w-4 h-4 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M6 9l6 6 6-6"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Expandable Detail -->
+                        <div class="expand-content">
+                            <div class="expand-inner">
+                                <div class="pt-6 mt-6 border-t border-matcha/10">
+                                    <div class="flex flex-col md:flex-row gap-6">
+                                        <div class="w-full md:w-1/2">
+                                            <img src="./pic/3.jpg" class="w-full h-48 md:h-full md:min-h-[260px] object-cover rounded-3xl" alt="宠物文旅商业生态圈">
+                                        </div>
+                                        <div class="w-full md:w-1/2 flex flex-col justify-center">
+                                            <h4 class="text-xl font-bold text-ink mb-4">🤝 商业生态圈：人宠共建新旅程</h4>
+                                            <ul class="space-y-3 text-stone">
+                                                <li class="flex items-start gap-3">
+                                                    <span class="text-lg leading-none mt-0.5">🔗</span>
+                                                    <span class="leading-relaxed"><strong class="text-ink">跨界大联动：</strong>牵手 OTA 平台与线下商家，打通吃、住、行、游全链路！</span>
+                                                </li>
+                                                <li class="flex items-start gap-3">
+                                                    <span class="text-lg leading-none mt-0.5">🏡</span>
+                                                    <span class="leading-relaxed"><strong class="text-ink">萌宠文化乡：</strong>助力偏远地区打造特色"宠物旅游小镇"，边玩边做公益~</span>
+                                                </li>
+                                                <li class="flex items-start gap-3">
+                                                    <span class="text-lg leading-none mt-0.5">🌟</span>
+                                                    <span class="leading-relaxed"><strong class="text-ink">行业新标准：</strong>推动携宠旅游标准化，让带毛孩子出门不再像"打仗"！</span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer / Contact Section -->
+        <section class="py-20 px-6">
+            <div class="max-w-3xl mx-auto text-center reveal">
+                <div class="glass-card rounded-4xl p-10 md:p-14 shadow-soft relative overflow-hidden">
+                    <!-- Decorative paws -->
+                    <svg class="absolute top-4 left-4 w-10 h-10 opacity-20" viewBox="0 0 32 32">
+                        <ellipse cx="16" cy="20" rx="7" ry="6" fill="#A8C5A8"/>
+                        <ellipse cx="8" cy="12" rx="3" ry="3.5" fill="#A8C5A8"/>
+                        <ellipse cx="14" cy="8" rx="3" ry="3.5" fill="#A8C5A8"/>
+                        <ellipse cx="20" cy="8" rx="3" ry="3.5" fill="#A8C5A8"/>
+                        <ellipse cx="26" cy="12" rx="3" ry="3.5" fill="#A8C5A8"/>
+                    </svg>
+                    <svg class="absolute bottom-4 right-4 w-10 h-10 opacity-20" viewBox="0 0 32 32">
+                        <ellipse cx="16" cy="20" rx="7" ry="6" fill="#F3E5AB"/>
+                        <ellipse cx="8" cy="12" rx="3" ry="3.5" fill="#F3E5AB"/>
+                        <ellipse cx="14" cy="8" rx="3" ry="3.5" fill="#F3E5AB"/>
+                        <ellipse cx="20" cy="8" rx="3" ry="3.5" fill="#F3E5AB"/>
+                        <ellipse cx="26" cy="12" rx="3" ry="3.5" fill="#F3E5AB"/>
+                    </svg>
+
+                    <h2 class="text-2xl md:text-3xl font-bold text-ink mb-4">投喂小鱼干 / 呼叫小管家</h2>
+                    <p class="text-stone mb-8">无论是工作邀约还是闲聊撸猫，都欢迎随时找我 🐾</p>
+
+                    <a href="mailto:3260957721@qq.com" class="btn-cute inline-flex items-center gap-3 px-8 py-4 bg-matcha text-white rounded-5xl font-medium text-lg shadow-soft hover:shadow-soft-lg hover:bg-matcha-dark transition-all">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                            <polyline points="22,6 12,13 2,6"/>
+                        </svg>
+                        3260957721@qq.com
+                    </a>
+
+                    <div class="mt-10 pt-8 border-t border-matcha/10">
+                        <div class="flex justify-center gap-6">
+                            <a href="#" class="w-11 h-11 rounded-full bg-custard/30 flex items-center justify-center text-ink hover:bg-matcha/20 hover:scale-110 transition-all" aria-label="微信">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 4.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178 1.17 1.17 0 0 1-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 0 1 .598.082l1.584.926a.272.272 0 0 0 .14.047c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177l-.327-1.233a.582.582 0 0 1-.023-.156.49.49 0 0 1 .201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-7.062-6.121zM14.51 13.88a.94.94 0 0 1 .939-.944c.519 0 .94.423.94.944a.94.94 0 0 1-.94.943.94.94 0 0 1-.94-.943zm4.963 0a.94.94 0 0 1 .94-.944c.519 0 .939.423.939.944a.94.94 0 0 1-.94.943.94.94 0 0 1-.939-.943z"/>
+                                </svg>
+                            </a>
+                            <a href="#" class="w-11 h-11 rounded-full bg-custard/30 flex items-center justify-center text-ink hover:bg-matcha/20 hover:scale-110 transition-all" aria-label="小红书">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h-2v-6h2v6zm-1-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm5 7h-2v-3c0-.55-.45-1-1-1s-1 .45-1 1v3h-2v-6h2v.5c.5-.5 1.17-.83 1.92-.83 1.66 0 3.08 1.34 3.08 3v3.33z"/>
+                                </svg>
+                            </a>
+                            <a href="#" class="w-11 h-11 rounded-full bg-custard/30 flex items-center justify-center text-ink hover:bg-matcha/20 hover:scale-110 transition-all" aria-label="GitHub">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-stone/60 text-sm mt-8">© 2026 爱毛孩子的旅行魔法师 · 用设计传递温度</p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Check for touch device
+        const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
+
+        // ==================== Custom Cursor ====================
+        if (!isTouchDevice) {
+            const cursor = document.getElementById('cursor');
+            let mouseX = 0, mouseY = 0;
+            let cursorX = 0, cursorY = 0;
+
+            document.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+            }, { passive: true });
+
+            function animateCursor() {
+                cursorX += (mouseX - cursorX) * 0.15;
+                cursorY += (mouseY - cursorY) * 0.15;
+                cursor.style.left = cursorX - 16 + 'px';
+                cursor.style.top = cursorY - 16 + 'px';
+                requestAnimationFrame(animateCursor);
+            }
+            animateCursor();
+
+            // Add clickable effect on interactive elements
+            const interactiveElements = document.querySelectorAll('a, button, [role="button"], .glass-card, #introAvatar');
+            interactiveElements.forEach(el => {
+                el.addEventListener('mouseenter', () => cursor.classList.add('clickable'));
+                el.addEventListener('mouseleave', () => cursor.classList.remove('clickable'));
+            });
+
+            // Hide cursor when leaving window
+            document.addEventListener('mouseleave', () => {
+                cursor.style.opacity = '0';
+            });
+            document.addEventListener('mouseenter', () => {
+                cursor.style.opacity = '1';
+            });
+        }
+
+        // ==================== Click Particles ====================
+        const particleTypes = ['heart', 'bone'];
+
+        function createParticle(x, y) {
+            const type = particleTypes[Math.floor(Math.random() * particleTypes.length)];
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+
+            const size = 20 + Math.random() * 12;
+            const offsetX = (Math.random() - 0.5) * 40;
+
+            particle.style.left = (x + offsetX) + 'px';
+            particle.style.top = (y - 20) + 'px';
+            particle.style.width = size + 'px';
+            particle.style.height = size + 'px';
+
+            if (type === 'heart') {
+                particle.innerHTML = `
+                    <svg viewBox="0 0 24 24" fill="#FFB6C1">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                `;
+            } else {
+                particle.innerHTML = `
+                    <svg viewBox="0 0 24 24" fill="#F3E5AB">
+                        <rect x="4" y="9" width="16" height="6" rx="3" fill="#E8D89A"/>
+                        <circle cx="7" cy="12" r="4" fill="#E8D89A"/>
+                        <circle cx="17" cy="12" r="4" fill="#E8D89A"/>
+                    </svg>
+                `;
+            }
+
+            document.body.appendChild(particle);
+
+            setTimeout(() => {
+                particle.remove();
+            }, 1000);
+        }
+
+        document.addEventListener('click', (e) => {
+            // Create 2-3 particles
+            const count = 2 + Math.floor(Math.random() * 2);
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    createParticle(e.clientX, e.clientY);
+                }, i * 80);
+            }
+        });
+
+        // ==================== Scroll Reveal ====================
+        const revealElements = document.querySelectorAll('.reveal');
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('revealed');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // ==================== Intro Avatar Interaction ====================
+        const introAvatar = document.getElementById('introAvatar');
+        const introBubbles = document.querySelectorAll('[data-bubble]');
+        let introActive = false;
+
+        if (introAvatar) {
+            introAvatar.addEventListener('click', (e) => {
+                e.stopPropagation();
+                introActive = !introActive;
+                introAvatar.classList.toggle('is-happy', introActive);
+                introBubbles.forEach(b => b.classList.toggle('visible', introActive));
+            });
+        }
+
+        document.addEventListener('click', (e) => {
+            if (introActive && introAvatar && !introAvatar.contains(e.target)) {
+                introActive = false;
+                introAvatar.classList.remove('is-happy');
+                introBubbles.forEach(b => b.classList.remove('visible'));
+            }
+        });
+
+        // ==================== Skills Carousel ====================
+        (function initSkillsCarousel() {
+            const track = document.getElementById('skillTrack');
+            const prevBtn = document.getElementById('skillPrev');
+            const nextBtn = document.getElementById('skillNext');
+            const dotsContainer = document.getElementById('skillDots');
+            if (!track || !prevBtn || !nextBtn || !dotsContainer) return;
+
+            const cards = track.querySelectorAll('[data-skill-card]');
+            let currentPage = 0;
+
+            function getCardsPerPage() {
+                return window.innerWidth >= 768 ? 2 : 1;
+            }
+
+            function getTotalPages() {
+                return Math.ceil(cards.length / getCardsPerPage());
+            }
+
+            function buildDots() {
+                dotsContainer.innerHTML = '';
+                const total = getTotalPages();
+                for (let i = 0; i < total; i++) {
+                    const dot = document.createElement('button');
+                    dot.className = 'carousel-dot' + (i === currentPage ? ' active' : '');
+                    dot.setAttribute('aria-label', '第 ' + (i + 1) + ' 页');
+                    dot.addEventListener('click', () => goToPage(i));
+                    dotsContainer.appendChild(dot);
+                }
+            }
+
+            function updateCarousel() {
+                const cardsPerPage = getCardsPerPage();
+                const gap = 24;
+                const cardWidth = cards[0].offsetWidth;
+                const pageWidth = cardWidth * cardsPerPage + gap * (cardsPerPage - 1);
+                const offset = -currentPage * pageWidth;
+                track.style.transform = 'translateX(' + offset + 'px)';
+
+                // Update card focus states
+                cards.forEach((card, i) => {
+                    const cardPage = Math.floor(i / cardsPerPage);
+                    card.classList.toggle('inactive', cardPage !== currentPage);
+                });
+
+                // Update dots
+                dotsContainer.querySelectorAll('.carousel-dot').forEach((dot, i) => {
+                    dot.classList.toggle('active', i === currentPage);
+                });
+
+                // Update arrows
+                const total = getTotalPages();
+                prevBtn.disabled = currentPage === 0;
+                nextBtn.disabled = currentPage >= total - 1;
+            }
+
+            function goToPage(page) {
+                const total = getTotalPages();
+                currentPage = Math.max(0, Math.min(page, total - 1));
+                updateCarousel();
+            }
+
+            prevBtn.addEventListener('click', () => goToPage(currentPage - 1));
+            nextBtn.addEventListener('click', () => goToPage(currentPage + 1));
+
+            let resizeTimeout;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimeout);
+                resizeTimeout = setTimeout(() => {
+                    const total = getTotalPages();
+                    if (currentPage >= total) currentPage = Math.max(0, total - 1);
+                    buildDots();
+                    updateCarousel();
+                }, 150);
+            });
+
+            buildDots();
+            // Wait for layout
+            requestAnimationFrame(() => {
+                requestAnimationFrame(updateCarousel);
+            });
+        })();
+
+        // ==================== Project Accordion Toggle ====================
+        function toggleProject(btn) {
+            const card = btn.closest('.project-card');
+            const content = card.querySelector('.expand-content');
+            const textSpan = btn.querySelector('.btn-text');
+            const chevron = btn.querySelector('.chevron');
+            const isExpanded = content.classList.contains('expanded');
+
+            if (isExpanded) {
+                content.classList.remove('expanded');
+                textSpan.textContent = '查看详情';
+                chevron.style.transform = 'rotate(0deg)';
+            } else {
+                content.classList.add('expanded');
+                textSpan.textContent = '收起内容';
+                chevron.style.transform = 'rotate(180deg)';
+            }
+        }
+    </script>
+</body>
+</html>
